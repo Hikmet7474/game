@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Інтерактивні Анімації на JavaScript</title>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+
+        .controls-section {
+            background-color: #fff;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            padding: 25px;
+            margin-bottom: 30px;
+            width: 90%;
+            max-width: 800px;
+        }
+
+        .controls-section h2 {
+            color: #34495e;
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            border-bottom: 2px solid #ecf0f1;
+            padding-bottom: 10px;
+        }
+
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+
+        button {
+            padding: 12px 25px;
+            font-size: 1em;
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        button:active {
+            transform: translateY(0);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-start { background-color: #28a745; color: white; }
+        .btn-stop { background-color: #dc3545; color: white; }
+        .btn-reset { background-color: #6c757d; color: white; }
+        .btn-all-start { background-color: #007bff; color: white; }
+        .btn-all-stop { background-color: #ffc107; color: #333; }
+        .btn-specific { background-color: #17a2b8; color: white; } /* Для кнопок керування окремими блоками */
+
+
+        .animation-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px; /* Більший простір між блоками */
+            width: 90%;
+            max-width: 1000px;
+            margin-top: 30px;
+        }
+
+        .animated-box {
+            width: 120px;
+            height: 120px;
+            background-color: #e74c3c; /* Дефолтний колір */
+            border-radius: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 1.5em;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+            /* Базові CSS переходи */
+            transition: background-color 0.8s ease, transform 0.8s ease;
+        }
+
+        /* Класи анімацій, які будуть додаватися/видалятися JavaScript'ом */
+        .box-1 { background-color: #3498db; }
+        .box-2 { background-color: #2ecc71; }
+        .box-3 { background-color: #f39c12; }
+        .box-4 { background-color: #9b59b6; }
+
+
+        /* Стан анімації для кожного боксу */
+        .animated-box.animate-state-1 {
+            transform: translateY(-50px) rotate(45deg) scale(1.1);
+            border-radius: 50%; /* Зробимо круглим */
+        }
+        .animated-box.animate-state-2 {
+            transform: translateX(80px) scale(1.2);
+            border-radius: 5px;
+            background-color: #e67e22; /* Інший колір при анімації */
+        }
+        .animated-box.animate-state-3 {
+            transform: rotate(180deg) scale(0.9);
+            border-radius: 0; /* Зробимо квадратним */
+            background-color: #27ae60;
+        }
+        .animated-box.animate-state-4 {
+            transform: translateY(50px) translateX(-50px) scale(1.3);
+            border-radius: 20px;
+            background-color: #8e44ad;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>✨ Інтерактивні Анімації JavaScript</h1>
+
+    <div class="controls-section">
+        <h2>Глобальне керування</h2>
+        <div class="button-group">
+            <button id="startAll" class="btn-all-start">▶️ Запустити Всі</button>
+            <button id="stopAll" class="btn-all-stop">⏹️ Зупинити Всі</button>
+            <button id="resetAll" class="btn-reset">🔄 Скинути Всі</button>
+        </div>
+    </div>
+
+    <div class="animation-container">
+        <div id="box1" class="animated-box box-1">Box 1</div>
+        <div id="box2" class="animated-box box-2">Box 2</div>
+        <div id="box3" class="animated-box box-3">Box 3</div>
+        <div id="box4" class="animated-box box-4">Box 4</div>
+    </div>
+
+    <div class="controls-section" style="margin-top: 30px;">
+        <h2>Керування окремими елементами</h2>
+        <div class="button-group">
+            <button id="startBox1" class="btn-specific btn-start">Box 1 Старт</button>
+            <button id="stopBox1" class="btn-specific btn-stop">Box 1 Стоп</button>
+            <button id="startBox2" class="btn-specific btn-start">Box 2 Старт</button>
+            <button id="stopBox2" class="btn-specific btn-stop">Box 2 Стоп</button>
+            <button id="startBox3" class="btn-specific btn-start">Box 3 Старт</button>
+            <button id="stopBox3" class="btn-specific btn-stop">Box 3 Стоп</button>
+            <button id="startBox4" class="btn-specific btn-start">Box 4 Старт</button>
+            <button id="stopBox4" class="btn-specific btn-stop">Box 4 Стоп</button>
+        </div>
+    </div>
+
+    <script>
+        // Об'єкт для зберігання інформації про кожен бокс
+        const boxes = [
+            { id: 'box1', element: document.getElementById('box1'), interval: null, animationClass: 'animate-state-1' },
+            { id: 'box2', element: document.getElementById('box2'), interval: null, animationClass: 'animate-state-2' },
+            { id: 'box3', element: document.getElementById('box3'), interval: null, animationClass: 'animate-state-3' },
+            { id: 'box4', element: document.getElementById('box4'), interval: null, animationClass: 'animate-state-4' }
+        ];
+
+        // Функція для перемикання стану анімації для одного боксу
+        function toggleAnimation(boxObj) {
+            boxObj.element.classList.toggle(boxObj.animationClass);
+        }
+
+        // Функція для запуску анімації для одного боксу
+        function startAnimation(boxObj) {
+            if (boxObj.interval === null) {
+                // Запускаємо анімацію одразу, а потім циклічно
+                toggleAnimation(boxObj); 
+                boxObj.interval = setInterval(() => toggleAnimation(boxObj), 1500); // Кожні 1.5 секунди
+                console.log(`Анімація для ${boxObj.id} запущена.`);
+            }
+        }
+
+        // Функція для зупинки анімації для одного боксу
+        function stopAnimation(boxObj) {
+            if (boxObj.interval !== null) {
+                clearInterval(boxObj.interval);
+                boxObj.interval = null;
+                // Залишаємо елемент в його поточному стані після зупинки, або...
+                // boxObj.element.classList.remove(boxObj.animationClass); // ...повертаємо у вихідний стан
+                console.log(`Анімація для ${boxObj.id} зупинена.`);
+            }
+        }
+
+        // Функція для скидання анімації одного боксу у початковий стан
+        function resetAnimation(boxObj) {
+            stopAnimation(boxObj); // Спочатку зупиняємо, якщо працює
+            boxObj.element.classList.remove(boxObj.animationClass); // Видаляємо клас анімації
+            // Скидаємо інші CSS-властивості, якщо вони були змінені (наприклад, через style.backgroundColor)
+            // У нашому випадку, CSS-класи вже забезпечують повернення до початкового фону.
+        }
+
+        // ---------- Глобальне керування ----------
+        document.getElementById('startAll').addEventListener('click', () => {
+            boxes.forEach(box => startAnimation(box));
+        });
+
+        document.getElementById('stopAll').addEventListener('click', () => {
+            boxes.forEach(box => stopAnimation(box));
+        });
+
+        document.getElementById('resetAll').addEventListener('click', () => {
+            boxes.forEach(box => resetAnimation(box));
+        });
+
+        // ---------- Керування окремими елементами ----------
+        document.getElementById('startBox1').addEventListener('click', () => startAnimation(boxes[0]));
+        document.getElementById('stopBox1').addEventListener('click', () => stopAnimation(boxes[0]));
+
+        document.getElementById('startBox2').addEventListener('click', () => startAnimation(boxes[1]));
+        document.getElementById('stopBox2').addEventListener('click', () => stopAnimation(boxes[1]));
+
+        document.getElementById('startBox3').addEventListener('click', () => startAnimation(boxes[2]));
+        document.getElementById('stopBox3').addEventListener('click', () => stopAnimation(boxes[2]));
+
+        document.getElementById('startBox4').addEventListener('click', () => startAnimation(boxes[3]));
+        document.getElementById('stopBox4').addEventListener('click', () => stopAnimation(boxes[3]));
+
+    </script>
+
+</body>
+</html>
